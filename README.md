@@ -23,7 +23,6 @@ Este proyecto es una API robusta y escalable construida con NestJS para gestiona
    Crea un archivo `.env` en la raíz del proyecto basándote en la siguiente configuración:
 
    ```env
-   PORT=8080
    DB_HOST=localhost
    DB_PORT=5432
    DB_USERNAME=postgres

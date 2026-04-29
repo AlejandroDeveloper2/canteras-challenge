@@ -1,13 +1,14 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
-import { Transport, MicroserviceOptions } from '@nestjs/microservices';
+
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 import { AppModule } from './app.module';
 
 async function bootstrap() {
+  console.log('🚀 [1] Iniciando bootstrap...');
   const app = await NestFactory.create(AppModule);
-
+  console.log('✅ [2] AppModule creado correctamente');
   app.setGlobalPrefix('api');
 
   app.enableVersioning({
@@ -33,19 +34,8 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 
-  app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.RMQ,
-    options: {
-      urls: [process.env.RABBITMQ_URL || 'amqp://localhost:5672'],
-      queue: 'shipments_queue',
-      queueOptions: {
-        durable: false,
-      },
-    },
-  });
+  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 
-  await app.startAllMicroservices();
-  await app.listen(process.env.PORT ?? 3000);
   const url = await app.getUrl();
   console.log(`Application is running on: ${url}`);
   console.log(`API V1 available at: ${url}/api/v1`);

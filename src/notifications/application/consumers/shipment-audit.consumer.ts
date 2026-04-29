@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/require-await */
 import { Injectable, Logger } from '@nestjs/common';
 import { RabbitSubscribe } from '@golevelup/nestjs-rabbitmq';
@@ -13,22 +15,20 @@ export class ShipmentAuditConsumer {
     queue: 'audit.shipments.all',
     queueOptions: { durable: true },
   })
-  async onAnyShipmentEvent<T>(
-    event: T,
-    messageDateKey: keyof T,
-    messageIdKey: keyof T,
+  async onAnyShipmentEvent(
+    event: Record<string, any>,
     amqpMsg: ConsumeMessage,
   ): Promise<void> {
     const routingKey = amqpMsg.fields.routingKey;
-    const messageId = (amqpMsg.properties.messageId as unknown) ?? 'N/A';
+    const messageId = amqpMsg.properties.messageId ?? 'N/A';
     const timestamp = amqpMsg.properties.timestamp
-      ? new Date(amqpMsg.properties.timestamp as string).toISOString()
-      : ((event[messageDateKey] as string) ?? new Date().toISOString());
+      ? new Date(amqpMsg.properties.timestamp).toISOString()
+      : (event._publishedAt ?? new Date().toISOString());
 
     this.logger.log(
       `[Audit] 📋 ${routingKey} | ` +
-        `MessageID: ${JSON.stringify(messageId)} | ` +
-        `ShipmentID: ${event[messageIdKey] as string} | ` +
+        `MessageID: ${messageId} | ` +
+        `ShipmentID: ${event.shipmentId} | ` +
         `Timestamp: ${timestamp}`,
     );
     // Aquí persistir en tabla de audit_log
